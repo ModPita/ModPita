@@ -489,7 +489,7 @@ function tabSet(body, i) {
     h('section', { class: 'block' }, h('h2', {}, 'フォルダー'), h('p', {}, 'ワールドやスクリーンショットは、構成ごとに別々に保存されます。'), h('p', { class: 'more' }, h('button', { onclick: run(() => api('folder', { id: i.id })) }, 'フォルダーを開く'))),
     h('section', { class: 'block' }, h('h2', {}, '構成を片付ける'), h('p', {}, 'ランチャーと一覧から外します。ワールドは消さず、退避フォルダーに残します。'), h('p', { class: 'more' }, h('button', { class: 'danger', onclick: run(async () => {
       if (!await ask('「' + i.name + '」を片付けますか？', h('p', {}, 'ランチャーと一覧から外れます。ワールドやMODは退避フォルダーに残ります。'), '片付ける', true)) return;
-      const r = await api('trash', { id: i.id }); showNew(); ask('片付けました', h('p', {}, '退避した場所：' + r.path));
+      const r = await api('trash', { id: i.id }); showNew(); ask('片付けました', h('div', {}, h('p', {}, '退避した場所'), h('p', { class: 'path' }, raw(r.path))));
     }) }, '片付ける'))));
 }
 

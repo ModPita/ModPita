@@ -233,7 +233,7 @@
  "ランチャーと一覧から外れます。ワールドやMODは退避フォルダーに残ります。": "It is removed from the launcher and the list. Worlds and mods are kept in a separate folder.",
  "片付ける": "Put away",
  "片付けました": "Put away",
- "退避した場所：{}": "Kept in: {0}",
+ "退避した場所": "Kept in:",
  "準備しています": "Getting ready",
  "{}（{} / {}）": "{0} ({1} / {2})",
  "中止": "Cancel",
