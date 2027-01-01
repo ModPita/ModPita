@@ -127,16 +127,24 @@ const loadDesc = async () => { known = LANG === 'ja' ? await (await fetch('/desc
 // 「Sodium」が「ナトリウム」にならないよう、MODやローダーの名前は目印に替えてから訳します。
 const NAMES = ['Fabric API', 'NeoForge', 'Distant Horizons', 'Complementary', 'Embeddium', 'Modrinth', 'Minecraft', 'OptiFine', 'Starlight', 'Mekanism', 'Botania', 'Lithium', 'Phosphor', 'Krypton', 'Indium', 'Oculus', 'Sodium', 'Fabric', 'Quilt', 'Forge', 'Iris', 'JEI', 'REI', 'EMI', 'Create(?= mod| addon| add-on|:)'];
 const foreign = s => /[ぁ-んァ-ヶ一-龠가-힣А-я]/.test(s) || !/[a-z]{2}/i.test(s);
+// 機械翻訳は「mod」を「モード」（中国語では「模式」）と訳しがちなので、原文に mode がないときだけ直します。
+function fixMod(src, out, lang) {
+  if (!/\bmods?\b/i.test(src)) return out;
+  const mode = /\bmodes?\b/i.test(src);
+  if (lang === 'ja') return (mode ? out : out.replace(/モード/g, 'MOD')).replace(/(?<![A-Za-z0-9\/._-])mods?(?![A-Za-z0-9\/._-])/gi, 'MOD');
+  return lang === 'zh' && !mode ? out.replace(/模式/g, '\u6a21\u7ec4') : out;
+}
 async function toLocal(text, title) {
   const key = title + '\n' + text;
   if (AT.memo.has(key)) return AT.memo.get(key);
-  const s = AT.s, names = [], own = / |\d|[a-z][A-Z]/.test(title) ? [title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')] : [];
+  const s = AT.s, lang = AT.lang, names = [], own = / |\d|[a-z][A-Z]/.test(title) ? [title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')] : [];
   const masked = text.replace(new RegExp('(?<![A-Za-z])(?:' + [...own, ...NAMES].join('|') + ')(?![A-Za-z])', 'g'), x => 'XQ' + names.push(x));
   let out = await s.translate(masked);
   // 目印が1つでも欠けたり増えたりしたら、名前を替えずに訳し直します。
   const seen = out.match(/XQ\d+/g) || [];
   if (seen.length !== names.length || names.some((_, i) => !seen.includes('XQ' + (i + 1)))) out = await s.translate(text);
   else out = out.replace(/XQ(\d+)/g, (_, n) => names[n - 1]);
+  out = fixMod(text, out, lang);
   if (AT.memo.size > 3000) AT.memo.clear();
   if (s === AT.s) AT.memo.set(key, out);
   return out;

@@ -23,7 +23,7 @@ import (
 	"time"
 )
 
-const Version = "0.9.0"
+const Version = "0.9.1"
 
 // 接続先。テストと画面確認では差し替えます。
 var (
