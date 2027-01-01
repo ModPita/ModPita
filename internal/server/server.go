@@ -265,7 +265,7 @@ func (s *Server) call(r *http.Request, name string, body []byte) (any, error) {
 		if err := app.Ready(); err != nil {
 			msg = err.Error()
 		}
-		return map[string]any{"version": core.Version, "lang": app.Lang(), "notice": msg, "instances": app.List()}, nil
+		return map[string]any{"version": core.Version, "lang": app.Lang(), "auto": app.Auto(), "notice": msg, "instances": app.List()}, nil
 	case "about":
 		return app.About(), nil
 	case "update":
@@ -273,6 +273,8 @@ func (s *Server) call(r *http.Request, name string, body []byte) (any, error) {
 	case "report":
 		t, err := app.Report(a.ID)
 		return map[string]string{"text": t}, err
+	case "setauto":
+		return true, app.SetAuto(a.On)
 	case "setlang":
 		return true, app.SetLang(a.Text)
 	case "search":

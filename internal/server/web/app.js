@@ -118,6 +118,75 @@ async function ghOK(m) {
   return true;
 }
 
+// ---- 説明の翻訳 ----
+// 人気のMODは desc/言語.json に用意した説明を使います。残りは、表示言語に合わせてEdge内蔵の翻訳機能で訳します（やめることもできます）。
+// 訳文も文字として入れるだけなので、HTMLとして動くことはありません。
+let known = {};
+const AT = { on: false, want: false, s: null, lang: '', run: 0, memo: new Map(), msg: '' };
+const loadDesc = async () => { known = LANG === 'ja' ? await (await fetch('/desc/ja.json')).json() : {} };
+// 「Sodium」が「ナトリウム」にならないよう、MODやローダーの名前は目印に替えてから訳します。
+const NAMES = ['Fabric API', 'NeoForge', 'Distant Horizons', 'Complementary', 'Embeddium', 'Modrinth', 'Minecraft', 'OptiFine', 'Starlight', 'Mekanism', 'Botania', 'Lithium', 'Phosphor', 'Krypton', 'Indium', 'Oculus', 'Sodium', 'Fabric', 'Quilt', 'Forge', 'Iris', 'JEI', 'REI', 'EMI', 'Create(?= mod| addon| add-on|:)'];
+const foreign = s => /[ぁ-んァ-ヶ一-龠가-힣А-я]/.test(s) || !/[a-z]{2}/i.test(s);
+async function toLocal(text, title) {
+  const key = title + '\n' + text;
+  if (AT.memo.has(key)) return AT.memo.get(key);
+  const s = AT.s, names = [], own = / |\d|[a-z][A-Z]/.test(title) ? [title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')] : [];
+  const masked = text.replace(new RegExp('(?<![A-Za-z])(?:' + [...own, ...NAMES].join('|') + ')(?![A-Za-z])', 'g'), x => 'XQ' + names.push(x));
+  let out = await s.translate(masked);
+  // 目印が1つでも欠けたり増えたりしたら、名前を替えずに訳し直します。
+  const seen = out.match(/XQ\d+/g) || [];
+  if (seen.length !== names.length || names.some((_, i) => !seen.includes('XQ' + (i + 1)))) out = await s.translate(text);
+  else out = out.replace(/XQ(\d+)/g, (_, n) => names[n - 1]);
+  if (AT.memo.size > 3000) AT.memo.clear();
+  if (s === AT.s) AT.memo.set(key, out);
+  return out;
+}
+function fillDesc(p) {
+  const m = p.mod, src = m.description || '', mine = !isGH(m) && Object.hasOwn(known, m.slug) && known[m.slug];
+  const set = t => { p.textContent = t; if (t !== src) p.title = src; else p.removeAttribute('title') };
+  if (mine) return set(mine);
+  const ready = AT.on && AT.s && AT.lang === LANG, hit = ready && AT.memo.get(m.title + '\n' + src);
+  set(hit || src);
+  if (!hit && ready && !foreign(src)) { const s = AT.s; toLocal(src, m.title).then(t => { if (s === AT.s && AT.on && AT.lang === LANG && t) set(t) }).catch(() => {}) }
+}
+const fillAll = () => document.querySelectorAll('.desc').forEach(fillDesc);
+const say = m => { AT.msg = m; document.querySelectorAll('.auto').forEach(drawAuto) };
+function drawAuto(el) {
+  el.replaceChildren(...LANG === 'en' ? [] : [h('button', { class: 'x', 'aria-pressed': String(AT.on), onclick: run(() => setAuto(!AT.on)) }, AT.on ? '自動翻訳をやめる' : '英語の説明を自動で翻訳する'), h('span', { class: 'sub', role: 'status' }, AT.msg)]);
+}
+const autoBar = () => { const el = h('div', { class: 'auto' }); drawAuto(el); return el };
+// asked は、本人がボタンで頼んだときです。自動で始めて使えなかったときは、何も言わず原文のままにします。
+async function startAuto(asked) {
+  const my = ++AT.run, lang = LANG, pair = { sourceLanguage: 'en', targetLanguage: lang };
+  const stale = () => my !== AT.run;
+  if (AT.s && AT.lang === lang) return fillAll();
+  if (AT.s) { AT.s.destroy?.(); AT.s = null; AT.memo.clear() }
+  if (lang === 'en') return say(''), fillAll();
+  say('翻訳の準備をしています…');
+  try {
+    if (!('Translator' in self)) throw Error('このブラウザーには翻訳機能がありません。Edgeを最新にしてから試してください');
+    if (await Translator.availability(pair) === 'unavailable') throw Error('このパソコンでは、Edgeの翻訳機能を使えません');
+    const s = await Translator.create({ ...pair, monitor: m => m.addEventListener('downloadprogress', e => { if (!stale()) say('翻訳の準備をしています… ' + Math.floor(100 * e.loaded / (e.total || 1)) + '%') }) });
+    if (stale()) return s.destroy?.();
+    AT.s = s; AT.lang = lang; say('機械翻訳なので、誤りがあるかもしれません。説明にマウスを重ねると原文が出ます。'); fillAll();
+  } catch (e) {
+    if (stale()) return;
+    // Edgeは、画面を一度押すまで翻訳を始めさせないことがあります。
+    if (e.name === 'NotAllowedError') {
+      say('画面のどこかを押すと、翻訳が始まります');
+      const go = () => { removeEventListener('click', go, true); removeEventListener('keydown', go, true); if (!stale() && AT.on) startAuto(asked) };
+      addEventListener('click', go, true); addEventListener('keydown', go, true);
+    } else {
+      AT.on = false; say(!asked ? '' : e instanceof DOMException ? '翻訳の準備ができませんでした。ネットの接続を確かめて、もう一度試してください' : e.message);
+    }
+  }
+}
+async function setAuto(on) {
+  AT.on = AT.want = on;
+  await api('setauto', { on });
+  if (on) startAuto(true); else { AT.run++; say(''); fillAll() }
+}
+
 // ---- 新しく作る ----
 let searchBox, hitsBox, boardBox, planBox;
 function showNew() {
@@ -133,7 +202,7 @@ function showNew() {
     h('h1', {}, '使いたいMODを選ぶと、全部そろうバージョンが分かります'),
     h('p', { class: 'sub' }, 'マイクラのバージョンは、先に決めなくて大丈夫です。'),
     h('div', { class: 'build' },
-      h('div', {}, h('h2', {}, 'MODを探す'), searchBox, finder(S, () => search(), 'GitHubのページのURLを貼っても探せます。対応バージョンは、選んだあとに自動で調べます。'), hitsBox, h('button', { class: 'more', onclick: otherDialog }, 'ほかのサイト・手持ちのファイルから選ぶ')),
+      h('div', {}, h('h2', {}, 'MODを探す'), searchBox, finder(S, () => search(), 'GitHubのページのURLを貼っても探せます。対応バージョンは、選んだあとに自動で調べます。'), autoBar(), hitsBox, h('button', { class: 'more', onclick: otherDialog }, 'ほかのサイト・手持ちのファイルから選ぶ')),
       h('div', {}, h('h2', {}, '組み合わせ表'), h('p', { class: 'sub' }, '黄色の列は、選んだMODが全部そろっています'), boardBox, planBox)));
   drawBoard(); drawPlan();
   if (S.hits.length) drawHits(); else search();
@@ -150,9 +219,10 @@ const search = run(async (more) => {
     if (my === seq) hitsBox.replaceChildren(h('p', { class: 'warn' }, e.message), h('button', { class: 'more', onclick: () => search() }, 'もう一度検索'));
   }
 });
+const desc = m => { const p = h('p', { class: 'desc' }); p.mod = m; fillDesc(p); return p };
 function hitRow(m, on, label, act) {
   return h('div', { class: 'hit' }, icon(m.icon_url),
-    h('div', {}, h('h3', {}, raw(m.title)), h('p', {}, raw(m.description)), h('small', { class: 'sub' }, isGH(m) ? `作者 ${m.author}　★${m.stars.toLocaleString()}　更新 ${m.updated}` : m.author + '　ダウンロード ' + count(m.downloads)), m.cheat && h('small', { class: 'tags' }, 'チート系の可能性'), tags(m) && h('small', { class: 'tags' }, tags(m))),
+    h('div', {}, h('h3', {}, raw(m.title)), desc(m), h('small', { class: 'sub' }, isGH(m) ? `作者 ${m.author}　★${m.stars.toLocaleString()}　更新 ${m.updated}` : m.author + '　ダウンロード ' + count(m.downloads)), m.cheat && h('small', { class: 'tags' }, 'チート系の可能性'), tags(m) && h('small', { class: 'tags' }, tags(m))),
     h('button', { disabled: on, 'aria-label': m.title + 'を' + label, onclick: act }, on ? '選択中' : label));
 }
 function drawHits() {
@@ -337,7 +407,7 @@ function addDialog(q, genre = '') {
   };
   inp.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { if (ghURL(inp.value.trim()) && !g.gh) { g.gh = true; g.redraw() } go() }, g.gh ? 900 : 350) });
   d.append(h('div', { class: 'head' }, h('div', {}, h('h2', {}, 'MODを追加'), h('p', { class: 'sub' }, `${i.mc}（${LN[i.loader]}）で動くものだけを追加できます`)), h('button', { onclick: () => d.close() }, '閉じる')),
-    inp, finder(g, () => go(), `「追加」を押すと、${i.mc}（${LN[i.loader]}）用のファイルがあるかを調べます。`), note, box);
+    inp, finder(g, () => go(), `「追加」を押すと、${i.mc}（${LN[i.loader]}）用のファイルがあるかを調べます。`), autoBar(), note, box);
   d.showModal(); go();
 }
 // ---- ほかのサイトのファイル ----
@@ -569,14 +639,16 @@ $('#lang').append(...Object.entries(LANGS).map(([k, v]) => { const o = document.
 $('#lang').onchange = run(async () => {
   if (busy) { $('#lang').value = LANG; throw Error('ほかの導入が終わってから試してください') }
   const l = $('#lang').value;
-  await loadLang(l); redraw();
+  await loadLang(l); await loadDesc(); redraw();
   if (view.kind === 'inst') { await refresh(); drawInst() } else showNew();
   await api('setlang', { text: l });
+  AT.on = AT.want; if (AT.on) startAuto(); else say('');
 });
 run(async () => {
   let l = '';
-  try { l = (await api('status')).lang } finally {
-    await loadLang(l || navigator.language.slice(0, 2)); redraw();
+  try { const s = await api('status'); l = s.lang; AT.on = AT.want = s.auto } finally {
+    await loadLang(l || navigator.language.slice(0, 2)); await loadDesc(); redraw();
   }
   events(); showNew();
+  if (AT.on) startAuto();
 })();

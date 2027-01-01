@@ -406,5 +406,14 @@
  "アプリの版、マイクラの版、MODの一覧をコピーします。構成の名前やフォルダーの場所は入りません。": "Copies the app version, Minecraft version and mod list. Setup names and folder locations are not included.",
  "報告用の情報をコピー": "Copy report details",
  "コピーしました。報告の文章に貼り付けてください": "Copied. Paste it into your report",
- "モドピタ": "ModPita"
+ "モドピタ": "ModPita",
+ "英語の説明を自動で翻訳する": "Translate descriptions automatically",
+ "自動翻訳をやめる": "Stop translating",
+ "翻訳の準備をしています…": "Preparing translation…",
+ "翻訳の準備をしています… {}%": "Preparing translation… {0}%",
+ "このブラウザーには翻訳機能がありません。Edgeを最新にしてから試してください": "This browser has no translator. Update Edge and try again.",
+ "このパソコンでは、Edgeの翻訳機能を使えません": "Edge translation is not available on this PC.",
+ "機械翻訳なので、誤りがあるかもしれません。説明にマウスを重ねると原文が出ます。": "Machine translation may contain mistakes. Point at a description to see the original.",
+ "画面のどこかを押すと、翻訳が始まります": "Click anywhere to start translating",
+ "翻訳の準備ができませんでした。ネットの接続を確かめて、もう一度試してください": "Translation could not be prepared. Check your connection and try again."
 }
