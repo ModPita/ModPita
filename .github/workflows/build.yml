@@ -1,0 +1,41 @@
+name: build
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch: # 「Run workflow」を押すと、ZIP付きの下書きを作る
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      LC_ALL: C.UTF-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+          cache: false
+      - run: go vet ./...
+      - run: go test ./...
+      - run: python3 tools/package.py
+  release:
+    if: github.event_name == 'workflow_dispatch'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+          cache: false
+      - run: python3 tools/package.py --release
+      - name: 下書きを作る（公開は手で行う）
+        run: |
+          v=$(sed -n 's/^const Version = "\(.*\)"$/\1/p' internal/core/api.go)
+          gh release create "v$v" out/ModPita-windows.zip --draft --prerelease --target "$GITHUB_SHA" --title "モドピタ（ModPita）$v（試作版）" --notes-file CHANGELOG.md
+        env:
+          GH_TOKEN: ${{ github.token }}
