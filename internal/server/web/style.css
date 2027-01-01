@@ -114,7 +114,7 @@ dialog.wide>input{margin-top:12px}
 .genres .sub{font-size:13px;margin-top:8px}
 .tags{display:block;font-size:12px;color:#7a5200}
 .sw input[type=radio]{width:18px;height:18px}
-.src{display:flex;margin-top:12px}
+.srcs{display:flex;flex-wrap:wrap;gap:8px 10px;margin-top:12px}.src{display:flex;flex:1 1 170px}.srcs>button{flex:0 1 auto;padding-left:10px;padding-right:10px}.src button{padding-left:4px;padding-right:4px}
 .src button{flex:1;border-radius:0;margin-left:-1px}
 .src button:first-child{border-radius:4px 0 0 4px;margin-left:0}.src button:last-child{border-radius:0 4px 4px 0}
 .src button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}

@@ -102,10 +102,11 @@ const isGH = m => String(m.project_id).startsWith('gh:');
 const ghURL = q => /^https?:\/\/(www\.)?github\.com\/[^/]+\/[^/]+/i.test(q);
 const find = (g, q, extra) => g.gh ? api('ghsearch', { query: q, offset: extra.offset || 0 }) : api('search', { query: q, genre: g.genre, ...extra });
 // finder は「探す場所」の切り替えと、その下の系統や説明をまとめて作ります。
-function finder(g, change, tip) {
+// other は、ほかのサイトの小窓を開く処理です。一覧は切り替わらないので、少し離して置きます。
+function finder(g, change, tip, other) {
   const el = h('div', {});
-  const draw = () => el.replaceChildren(h('div', { class: 'src', role: 'group', 'aria-label': '探す場所' }, [[false, 'Modrinth'], [true, 'GitHub']].map(([v, t]) =>
-    h('button', { 'aria-pressed': String(!!g.gh === v), onclick: () => { if (!!g.gh !== v) { g.gh = v; draw(); change() } } }, t))),
+  const draw = () => el.replaceChildren(h('div', { class: 'srcs' }, h('div', { class: 'src', role: 'group', 'aria-label': '探す場所' }, [[false, 'Modrinth'], [true, 'GitHub']].map(([v, t]) =>
+    h('button', { 'aria-pressed': String(!!g.gh === v), onclick: () => { if (!!g.gh !== v) { g.gh = v; draw(); change() } } }, t))), h('button', { 'aria-haspopup': 'dialog', onclick: other }, 'ほかのサイト・ファイル')),
     g.gh ? h('p', { class: 'sub tip' }, tip) : genreBar(g, change));
   g.redraw = draw; draw(); return el;
 }
@@ -210,7 +211,7 @@ function showNew() {
     h('h1', {}, '使いたいMODを選ぶと、全部そろうバージョンが分かります'),
     h('p', { class: 'sub' }, 'マイクラのバージョンは、先に決めなくて大丈夫です。'),
     h('div', { class: 'build' },
-      h('div', {}, h('h2', {}, 'MODを探す'), searchBox, finder(S, () => search(), 'GitHubのページのURLを貼っても探せます。対応バージョンは、選んだあとに自動で調べます。'), autoBar(), hitsBox, h('button', { class: 'more', onclick: otherDialog }, 'ほかのサイト・手持ちのファイルから選ぶ')),
+      h('div', {}, h('h2', {}, 'MODを探す'), searchBox, finder(S, () => search(), 'GitHubのページのURLを貼っても探せます。対応バージョンは、選んだあとに自動で調べます。', () => otherDialog(S.q)), autoBar(), hitsBox),
       h('div', {}, h('h2', {}, '組み合わせ表'), h('p', { class: 'sub' }, '黄色の列は、選んだMODが全部そろっています'), boardBox, planBox)));
   drawBoard(); drawPlan();
   if (S.hits.length) drawHits(); else search();
@@ -233,6 +234,7 @@ function hitRow(m, on, label, act) {
     h('div', {}, h('h3', {}, raw(m.title)), desc(m), h('small', { class: 'sub' }, isGH(m) ? `作者 ${m.author}　★${m.stars.toLocaleString()}　更新 ${m.updated}` : m.author + '　ダウンロード ' + count(m.downloads)), m.cheat && h('small', { class: 'tags' }, 'チート系の可能性'), tags(m) && h('small', { class: 'tags' }, tags(m))),
     h('button', { disabled: on, 'aria-label': m.title + 'を' + label, onclick: act }, on ? '選択中' : label));
 }
+const nothing = (msg, other) => [h('p', { class: 'empty' }, msg), h('button', { class: 'more', onclick: other }, 'ほかのサイトで探す')];
 function drawHits() {
   if (view.kind !== 'new') return;
   hitsBox.replaceChildren(...S.hits.length ? [
@@ -241,7 +243,7 @@ function drawHits() {
       try { if (await ghOK(m)) { wish.set(m.project_id, { ...m, shader: m.project_type === 'shader', gh: isGH(m) }); changed() } } finally { if (view.kind === 'new') drawHits() }
     })))),
     S.hits.length < S.total && h('button', { class: 'more', onclick: () => search(true) }, 'もっと見る')].filter(Boolean)
-    : [h('p', { class: 'empty' }, '見つかりませんでした。別の系統や英語の名前で試すか、「ほかのサイト・手持ちのファイルから選ぶ」を使ってください。')]);
+    : nothing(S.gh ? '見つかりませんでした。英語の名前で試してください。' : '見つかりませんでした。別の系統や英語の名前で試してください。', () => otherDialog(S.q)));
 }
 let mseq = 0;
 async function changed() {
@@ -400,6 +402,7 @@ function addDialog(q, genre = '') {
       await startJob('add', { id: i.id, ids: [m.project_id] }, false, r => { openInst(r.id, 'mods'); toast('追加しました') });
     } catch (x) { b.disabled = false; b.textContent = tr('追加'); if (d.open) note.replaceChildren(h('p', { class: 'warn' }, x.message)); else toast(x.message) }
   };
+  const other = () => { const v = inp.value.trim(); d.close(); otherDialog(v) };
   const go = async more => {
     const n = ++my; if (!more) { hits = []; box.replaceChildren(h('p', { class: 'sub' }, '検索しています…')) }
     try {
@@ -410,12 +413,12 @@ function addDialog(q, genre = '') {
         const on = have.has(m.project_id), row = hitRow(m, on, '追加', add(m));
         if (on) row.lastChild.textContent = tr('導入済み');
         return row;
-      })), hits.length < r.total && h('button', { class: 'more', onclick: () => go(true) }, 'もっと見る')].filter(Boolean) : [h('p', { class: 'empty' }, g.gh ? '見つかりませんでした。英語の名前で試してください。' : `この条件で ${i.mc} に対応したものは見つかりませんでした。別の系統や英語の名前で試してください。`)]);
+      })), hits.length < r.total && h('button', { class: 'more', onclick: () => go(true) }, 'もっと見る')].filter(Boolean) : nothing(g.gh ? '見つかりませんでした。英語の名前で試してください。' : `この条件で ${i.mc} に対応したものは見つかりませんでした。別の系統や英語の名前で試してください。`, other));
     } catch (e) { if (n === my) box.replaceChildren(h('p', { class: 'warn' }, e.message)) }
   };
   inp.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { if (ghURL(inp.value.trim()) && !g.gh) { g.gh = true; g.redraw() } go() }, g.gh ? 900 : 350) });
   d.append(h('div', { class: 'head' }, h('div', {}, h('h2', {}, 'MODを追加'), h('p', { class: 'sub' }, `${i.mc}（${LN[i.loader]}）で動くものだけを追加できます`)), h('button', { onclick: () => d.close() }, '閉じる')),
-    inp, finder(g, () => go(), `「追加」を押すと、${i.mc}（${LN[i.loader]}）用のファイルがあるかを調べます。`), autoBar(), note, box);
+    inp, finder(g, () => go(), `「追加」を押すと、${i.mc}（${LN[i.loader]}）用のファイルがあるかを調べます。`, other), autoBar(), note, box);
   d.showModal(); go();
 }
 // ---- ほかのサイトのファイル ----
