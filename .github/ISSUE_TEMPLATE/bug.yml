@@ -1,0 +1,24 @@
+name: 不具合の報告 / Bug report
+description: うまく動かないときに使ってください
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: この内容は誰でも見られます。本名、メールアドレス、パスワードなどは書かないでください。 / This is public. Please leave out personal information.
+  - type: textarea
+    id: what
+    attributes:
+      label: 何をしたら、どうなりましたか / What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: info
+    attributes:
+      label: 報告用の情報 / Report details
+      description: 構成の「調子を見る」にある「報告用の情報をコピー」を貼ってください / Paste the text from "Copy report details"
+      render: text
+  - type: input
+    id: os
+    attributes:
+      label: Windowsの版 / Windows version
+      placeholder: Windows 11
