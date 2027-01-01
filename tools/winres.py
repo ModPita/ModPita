@@ -10,15 +10,31 @@ VERSION = re.search(r'const Version = "([\d.]+)"', src("api.go"))[1]
 AUTHOR = re.search(r'Author\s*=\s*"([^"]*)"', src("about.go"))[1]
 
 
+# アイコンの形。1は白、2は黄色の点です。小さい大きさでは SMALL（internal/server/web/icon.svg と同じ）、大きいものでは BIG を使います。
+SMALL = ['.1....', '11222.', '12222.', '122222', '12222.', '11222.']
+BIG = ['..11.....', '11112222.', '11112222.', '11222222.', '112222222', '112222222', '11222222.', '11112222.', '11112222.']
+COLOR = {"1": ("#ffffff", "#8d9cc9"), "2": ("#ffc83d", "#e39c12")}
+
+
 def icon(n):
     k = 8
-    m = Image.new("RGBA", (32 * k, 32 * k), (0, 0, 0, 0))
+    m = Image.new("RGBA", (n * k, n * k), (0, 0, 0, 0))
+    ImageDraw.Draw(m).rounded_rectangle((0, 0, n * k - 1, n * k - 1), n * k * 5 // 32, fill="#22315c")
+    m = m.resize((n, n), Image.LANCZOS)
     d = ImageDraw.Draw(m)
-    d.rounded_rectangle((0, 0, 32 * k - 1, 32 * k - 1), 5 * k, fill="#22315c")
-    for x, y, c in [(5, 5, 0), (21, 5, 0), (5, 13, 0), (21, 21, 0), (13, 5, 1), (13, 13, 1), (13, 21, 1)]:
-        d.rectangle((x * k, y * k, (x + 6) * k - 1, (y + 6) * k - 1), fill=["#7f8fbd", "#ffc83d"][c])
+    g = SMALL if n <= 32 else BIG
+    u = n * 3 // 4 // len(g)  # 1点の大きさを整数にして、にじみを防ぐ
+    o = (n - u * len(g)) // 2
+    for r, row in enumerate(g):
+        for c, v in enumerate(row):
+            if v == ".":
+                continue
+            x, y = o + c * u, o + r * u
+            d.rectangle((x, y, x + u - 1, y + u - 1), fill=COLOR[v][0])
+            if g is BIG and (r + 1 == len(g) or g[r + 1][c] == "."):
+                d.rectangle((x, y + u - max(1, u // 4), x + u - 1, y + u - 1), fill=COLOR[v][1])
     b = io.BytesIO()
-    m.resize((n, n), Image.LANCZOS).save(b, "PNG")
+    m.save(b, "PNG")
     return b.getvalue()
 
 
