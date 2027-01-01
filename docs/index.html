@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>モドピタ（ModPita）</title>
+<title>モドピタ｜マイクラのMODをかんたん導入</title>
 <meta name="claude:search" content="モドピタ（ModPita）の紹介サイト。マイクラJava版のMODを、バージョンを合わせてまとめて導入する無料のWindowsアプリを説明し、ダウンロードページへ案内する。紺の画面に大きなブロックがはまる絵があり、MODを選ぶと全部そろうバージョンの列が黄色に光る見本の表を試せる。MOD導入ツール、MODマネージャー。">
-<meta name="description" content="マイクラJava版のMODを、バージョンを合わせてまとめて導入する無料のWindowsアプリ。使いたいMODを選ぶと、全部そろうバージョンが分かります。">
-<meta property="og:title" content="モドピタ（ModPita）">
-<meta property="og:description" content="MODが、ピタッとそろう。マイクラJava版のMODをまとめて導入する、無料のWindowsアプリです。">
+<meta name="description" content="マイクラJava版のMODを、かんたんに導入できる無料のWindowsアプリ。使いたいMODを選ぶだけで、バージョン合わせも前提MODもおまかせです。">
+<meta property="og:title" content="モドピタ｜マイクラのMODをかんたん導入">
+<meta property="og:description" content="使いたいMODを選ぶだけ。バージョン合わせも前提MODもおまかせの、無料のWindowsアプリです。">
 <meta property="og:image" content="https://modpita.github.io/ModPita/social.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22 shape-rendering=%22crispEdges%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%225%22 fill=%22%2322315c%22 shape-rendering=%22auto%22/%3E%3Cpath fill=%22%23ffffff%22 d=%22M8 4h4v4h-4zM4 8h8v4h-8zM4 12h4v4h-4zM4 16h4v4h-4zM4 20h4v4h-4zM4 24h8v4h-8z%22/%3E%3Cpath fill=%22%23ffc83d%22 d=%22M12 8h12v4h-12zM8 12h16v4h-16zM8 16h20v4h-20zM8 20h16v4h-16zM12 24h12v4h-12z%22/%3E%3C/svg%3E">
@@ -34,10 +34,11 @@ nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 26px;padding:14px max
 nav .logo{display:flex;align-items:center;gap:10px;margin-right:auto;text-decoration:none;font:900 23px/1 "M PLUS Rounded 1c","BIZ UDPGothic",sans-serif}
 nav svg{width:172px;height:auto}nav a:not(.logo){padding:8px 0;font-size:15px}
 .hero{background:var(--bg);color:var(--fg);text-align:center;padding:clamp(28px,4vw,48px) max(20px,calc((100vw - 1160px)/2)) 0}
-h1{font-size:clamp(36px,6.6vw,84px);line-height:1.2;word-break:keep-all}
-.hero .lead{margin:18px auto 26px;max-width:640px;font-size:clamp(16px,1.6vw,19px);text-wrap:balance}
+h1{font-size:clamp(32px,5.6vw,66px);line-height:1.2;word-break:keep-all}
+.hero .lead{margin:18px auto 26px;max-width:640px;font-size:clamp(16px,1.6vw,19px);word-break:keep-all;text-wrap:balance}
 .hero .need{margin-top:20px;font-size:15px}
-.hero{background:linear-gradient(var(--edge),var(--edge)) bottom/100% 0 no-repeat var(--bg)}.hero :focus-visible{outline-color:#fff}.blocks{display:block;width:100%;height:auto;margin-top:clamp(20px,3vw,34px);font-family:"M PLUS Rounded 1c","BIZ UDPGothic",sans-serif}
+.hero .motto{margin-top:clamp(26px,3.4vw,42px);color:var(--sun);font:900 clamp(21px,2.5vw,29px)/1.4 "M PLUS Rounded 1c","BIZ UDPGothic",sans-serif}
+.hero{background:linear-gradient(var(--edge),var(--edge)) bottom/100% 0 no-repeat var(--bg)}.hero :focus-visible{outline-color:#fff}.blocks{display:block;width:100%;height:auto;margin-top:clamp(12px,1.6vw,20px);font-family:"M PLUS Rounded 1c","BIZ UDPGothic",sans-serif}
 .try{background:#e4e9f1;color:var(--ink);overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(28px,5vw,72px);align-items:center}
 .try p{margin-top:16px}.try .note{font-size:14px;color:var(--soft)}
 .board{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;line-height:1.35}
@@ -68,10 +69,11 @@ h1{font-size:clamp(36px,6.6vw,84px);line-height:1.2;word-break:keep-all}
 </nav>
 <main id="top">
 <header class="hero">
-  <h1>MODが、<wbr>ピタッとそろう。</h1>
-  <p class="lead">使いたいMODを選ぶだけ。全部がそろうバージョンを見つけて、まとめて導入するWindowsアプリです。</p>
+  <h1>マイクラのMODを、<wbr>かんたん導入。</h1>
+  <p class="lead">使いたいMODを選ぶだけ。<wbr>バージョン合わせも、<wbr>必要な前提MODも、<wbr>モドピタにおまかせ。</p>
   <a class="get" href="https://github.com/ModPita/ModPita/releases">無料でダウンロード</a>
   <p class="need">Windows 10・11（64ビット）とマイクラJava版が必要です。今は試作版です。</p>
+  <p class="motto">MODが、ピタッとそろう。</p>
   <svg class="blocks" viewBox="0 0 1112 400" role="img" aria-label="地図、影、工業、収納のブロックが、1.21.1 NeoForgeの台にぴったりはまる絵">
 <path d="M0 250H177v34h56v-34H352v34h56v-34H472v34h56v-34H687v34h56v-34H928v34h56v-34H1112v150H0z" fill="var(--base)"></path><path d="M0 380h1112v20H0z" fill="var(--edge)"></path><path d="M40 110h250v140H233v34h-56v-34H40z" fill="#2b57d9"></path><path d="M40 110h250v20h-250z" fill="#5a80f0"></path><text x="165" y="205.84" text-anchor="middle" font-size="44" font-weight="900" fill="#ffffff">地図</text><path d="M290 60h300v190H528v34h-56v-34H408v34h-56v-34H290z" fill="#ffffff"></path><path d="M290 60h300v20h-300z" fill="#dfe6f7"></path><text x="440" y="187.32" text-anchor="middle" font-size="62" font-weight="900" fill="#22315c">影</text><path d="M590 130h250v120H743v34h-56v-34H590z" fill="#c73a22"></path><path d="M590 130h250v20h-250z" fill="#ec6a53"></path><text x="715" y="215.84" text-anchor="middle" font-size="44" font-weight="900" fill="#ffffff">工業</text><path d="M840 4h232v150H984v34h-56v-34H840z" fill="#14796a"></path><path d="M840 4h232v20h-232z" fill="#3fae9c"></path><text x="956" y="104.84" text-anchor="middle" font-size="44" font-weight="900" fill="#ffffff">収納</text><path d="M1094 150v60m-12-14 12 15 12-15" fill="none" stroke="var(--fg)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path><text x="556" y="350" text-anchor="middle" font-size="40" font-weight="900" fill="var(--on)">1.21.1　NeoForge</text>
 </svg>
