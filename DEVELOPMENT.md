@@ -10,6 +10,7 @@ python3 tools/package.py         # Windows用のZIPを out/ に作る
 
 | 場所 | 役割 |
 |---|---|
+| `internal/core/selfupdate.go`、`internal/server/run.go` | アプリの更新（照合、入れ替え、画面の引き継ぎ） |
 | `internal/core/about.go` | 作者名、連絡先、公開ページ |
 | `internal/core/plan.go` | 組み合わせ計算、前提MOD |
 | `internal/core/outside.go` | ほかのサイトのファイル、ダウンロードフォルダーの見張り |
@@ -34,4 +35,4 @@ python3 tools/package.py         # Windows用のZIPを out/ に作る
 1. `internal/core/api.go` の `Version` を上げる
 2. `python3 tools/winres.py` でexeの製品情報を作り直す（`pip install pillow` が必要）
 3. GitHubの「Actions」→「build」→「Run workflow」を押すと、テストのあとに、ZIP付きの下書きができる
-4. 「Releases」で下書きを確かめて、手で公開する
+4. 「Releases」で下書きを確かめて、手で公開する（ZIPの名前 `ModPita-windows.zip` と中の `ModPita.exe` は、アプリの更新で使うので変えない）

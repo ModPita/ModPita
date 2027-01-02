@@ -1,6 +1,6 @@
 # プライバシーの説明 / Privacy
 
-最終更新：2027年1月1日
+最終更新：2027年1月2日
 
 ## 日本語
 
@@ -11,7 +11,7 @@ MODを探したり入れたりするために、次のサイトと直接通信�
 | 通信先 | いつ | 送る内容 |
 |---|---|---|
 | Modrinth | アプリを開いたとき、検索、導入 | 検索の言葉、選んだMODの番号。ほかから入手したファイルを読み込むときは、そのファイルの照合用の値（ハッシュ） |
-| GitHub | GitHubでの検索と導入、新しい版の確認ボタンを押したとき | 検索の言葉、選んだページの名前 |
+| GitHub | GitHubでの検索と導入、「アプリを更新」を押したとき（勝手には確認・更新しません） | 検索の言葉、選んだページの名前 |
 | Fabric、Quilt、NeoForge、Forge | ローダーの導入 | 選んだバージョン |
 
 - 「CurseForgeで探す」「Webで探す」などを押すと、入力した言葉を付けて、ふだんのブラウザーでそのサイトを開きます
@@ -32,7 +32,7 @@ ForgeとNeoForgeの導入では、それぞれの公式の導入プログラム�
 The app contacts these sites directly. They receive your IP address and the app's name and version, as any website would.
 
 - **Modrinth** (when the app opens, searching, installing): search words and the mods you choose. When you import a file from elsewhere, a checksum of that file is sent to identify it.
-- **GitHub** (searching and installing from GitHub, or pressing the update check button): search words and the page you choose.
+- **GitHub** (searching and installing from GitHub, or pressing "Update the app"; it never checks or updates by itself): search words and the page you choose.
 - **Fabric, Quilt, NeoForge, Forge** (installing a loader): the version you choose.
 
 Buttons such as "Search CurseForge" open that site in your browser with the words you typed. File contents, logs, mod lists and worlds are never sent. When the app is not shown in English, Edge downloads translation data from Microsoft to translate mod descriptions; the text itself is translated on your computer, and you can turn this off. Logs are checked on your computer only. The Downloads folder is watched only while the "Install from other sites" window is open. Forge and NeoForge are installed with their own official installers, which make their own connections.

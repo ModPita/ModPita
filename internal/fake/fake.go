@@ -43,6 +43,9 @@ var mods = []mod{
 
 var ShaderZip = Jar(map[string]string{"shaders/final.fsh": "x"})
 
+// AppExe は、更新の確認で配る「新しい版」の中身です。
+var AppExe []byte
+
 func Jar(files map[string]string) []byte {
 	var b bytes.Buffer
 	z := zip.NewWriter(&b)
@@ -233,8 +236,13 @@ func Start(installer []byte) *httptest.Server {
 		"plain":    {rel("v5", "2026-11-01T00:00:00Z", false, map[string][]byte{"plain-5.jar": ghMod("plain", ">=1.21 <1.21.2")})},
 		"nofiles":  {},
 		"updated":  {rel("v99.9.0", "2026-11-01T00:00:00Z", true, nil), rel("v99.10.0", "2026-10-01T00:00:00Z", true, nil), rel("nightly", "2026-12-01T00:00:00Z", true, nil)},
+		"ModPita":  {rel("v99.0.0", "2026-11-01T00:00:00Z", true, map[string][]byte{"ModPita-windows.zip": Jar(map[string]string{"ModPita.exe": string(AppExe)})})},
 		"plainold": {rel("v0.0.1", "2026-11-01T00:00:00Z", false, nil)},
 		"wallhack": {rel("v1", "2026-11-01T00:00:00Z", false, map[string][]byte{"wh-fabric-1.21.1.jar": ghMod("wh", "1.21.1")})},
+	}
+	// 照合用の値と中身が違うもの、照合用の値がないもの
+	for n, sum := range map[string]string{"tampered": "sha256:" + strings.Repeat("0", 64), "nosum": ""} {
+		rels[n] = []any{map[string]any{"tag_name": "v99.0.0", "assets": []any{map[string]any{"name": "ModPita-windows.zip", "digest": sum, "browser_download_url": s.URL + "/ghf/ModPita-windows.zip"}}}}
 	}
 	mux.HandleFunc("/gh/repos/{o}/{n}/releases", func(w http.ResponseWriter, r *http.Request) { js(w, rels[r.PathValue("n")]) })
 	mux.HandleFunc("/ghf/{f}", func(w http.ResponseWriter, r *http.Request) { w.Write(ghFiles[r.PathValue("f")]) })

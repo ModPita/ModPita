@@ -45,6 +45,12 @@ Available in Japanese, English, Korean and Simplified Chinese.
 - Mods are programs. ModPita does not scan for viruses, so install only from authors you trust.
 - Mods belong to their authors. None are included in this app.
 
+## Update
+
+Click "Update the app" at the bottom left, then "Update" if a new version is available. The app replaces itself and reopens in the same window. Your setups and worlds are kept. It checks only when you click, and never updates by itself.
+
+Versions up to 0.9.4 don't have this button. Close the app and replace `ModPita.exe` once with the one from [Releases](../../releases).
+
 ## Uninstall
 
 Open each setup and click "Put this setup away" at the top right. Then close the app and delete `ModPita.exe` and `%APPDATA%\ModPita`. This also deletes the worlds in that folder.

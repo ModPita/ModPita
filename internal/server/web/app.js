@@ -61,7 +61,7 @@ const size = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.ceil(n /
 const count = n => LANG !== 'ja' ? new Intl.NumberFormat(LANG, { notation: 'compact', maximumFractionDigits: 1 }).format(n) : n >= 1e8 ? (n / 1e8).toFixed(1) + '億回' : n >= 1e4 ? Math.floor(n / 1e4) + '万回' : n + '回';
 
 // ---- 状態 ----
-let insts = [], view = { kind: 'new' }, busy = false, onDone = null, seq = 0;
+let insts = [], view = { kind: 'new' }, busy = false, onDone = null, updating = false, seq = 0;
 const wish = new Map();
 let S = { q: '', genre: '', open: false, hits: [], total: 0, combos: null, pick: null, plan: null, name: '', loading: false, err: '' };
 
@@ -599,8 +599,8 @@ function events() {
     if (!busy) return;
     busy = false; $('#lang').disabled = false; $('#job').hidden = true;
     if (m.kind === 'done') onDone && onDone(m.result);
-    else { ask('導入できませんでした', h('p', {}, m.message)); if (view.kind === 'new') drawPlan(); else openInst(view.id) }
-    onDone = null;
+    else { ask(updating ? '更新できませんでした' : '導入できませんでした', h('p', {}, m.message)); if (view.kind === 'new') drawPlan(); else openInst(view.id) }
+    onDone = null; updating = false;
   };
 }
 
@@ -628,17 +628,45 @@ addEventListener('drop', e => {
   if (document.querySelector('dialog[open]')) return toast('先に、開いている小窓を閉じてください');
   openFiles(fs);
 });
+// ---- アプリの更新 ----
+$('#update').onclick = run(async () => {
+  const s = await api('status'), d = dialog(), out = h('div', { role: 'status' }, h('p', {}, '新しい版を確認しています')), row = h('div', { class: 'row' });
+  const close = (c, t) => h('button', { class: c, onclick: () => d.close() }, t);
+  row.append(close('', '閉じる'));
+  d.append(h('h2', {}, 'アプリを更新'), h('p', { class: 'sub' }, `今の版：${s.version}`), out, row);
+  d.showModal();
+  let u;
+  try { u = await api('update') } catch (e) { out.replaceChildren(h('p', { class: 'warn' }, e.message)); return }
+  if (!u.version) { out.replaceChildren(h('p', { class: 'notice gap' }, '最新の版です')); return }
+  out.replaceChildren(h('p', { class: 'notice gap' }, `新しい版（${u.version}）があります`),
+    h('p', {}, '「更新する」を押すと、新しい版に入れ替えて、この画面のまま開き直します。構成とワールドはそのまま残ります。'),
+    wish.size > 0 ? h('p', { class: 'sub gap' }, 'まだ導入していないMODの選択は消えます。') : '');
+  row.replaceChildren(h('button', { onclick: run(() => api('open', { text: u.url })) }, '配布ページを開く'), close('', 'あとで'),
+    h('button', { class: 'primary', onclick: run(async () => {
+      if (busy) throw Error('ほかの導入が終わってから試してください');
+      d.close(); updating = true;
+      try { await startJob('selfupdate', {}, false, v => reopen(s.boot, v.version)) } catch (e) { updating = false; throw e }
+    }) }, '更新する'));
+});
+// reopen は、新しい版が同じ宛先で答え始めるのを待ってから、画面を読み込み直します。
+async function reopen(boot, version) {
+  const d = dialog(); d.addEventListener('cancel', e => e.preventDefault());
+  d.append(h('h2', {}, '新しい版で開き直しています'), h('p', {}, 'このまま少しお待ちください。'), h('progress', {})); d.showModal();
+  for (let i = 0; i < 60; i++) {
+    await new Promise(r => setTimeout(r, 500));
+    try {
+      if ((await api('status')).boot !== boot) { try { sessionStorage.updated = version } catch {} location.reload(); return }
+    } catch {}
+  }
+  d.replaceChildren(h('h2', {}, '更新は終わりました'), h('p', {}, 'この画面を閉じて、もう一度起動してください'));
+}
 // ---- このアプリについて ----
 $('#about').onclick = run(async () => {
-  const i = await api('about'), page = 'https://github.com/' + i.repo, d = dialog(), out = h('div', { role: 'status' });
-  const check = run(async () => {
-    const u = await api('update');
-    out.replaceChildren(h('p', { class: 'notice gap' }, u.version ? `新しい版（${u.version}）があります` : '最新の版です'), u.version ? h('button', { class: 'primary', onclick: run(() => api('open', { text: u.url })) }, '配布ページを開く') : '');
-  });
+  const i = await api('about'), page = 'https://github.com/' + i.repo, d = dialog();
   d.append(h('h2', {}, 'モドピタ'), h('p', {}, `バージョン ${i.version}（試作版）`), h('p', {}, '作者：' + i.author),
     i.contact ? h('p', {}, '連絡先：' + i.contact) : '',
     h('p', { class: 'sub gap' }, 'ライセンスはGPL-3.0です。自由に使えますが、動作の保証はありません。'),
-    i.repo ? h('p', { class: 'more' }, h('button', { onclick: check }, '新しい版を確認'), ' ', h('button', { onclick: run(() => api('open', { text: page })) }, '配布ページとソースコードを開く')) : '', out,
+    i.repo ? h('p', { class: 'more' }, h('button', { onclick: () => { d.close(); $('#update').click() } }, 'アプリを更新'), ' ', h('button', { onclick: run(() => api('open', { text: page })) }, '配布ページとソースコードを開く')) : '',
     h('h3', { class: 'gap' }, '情報の扱い'), h('p', { class: 'sub' }, 'このアプリは、利用者の情報を集めません。MODを探すときや入れるときに、配布サイトと直接通信します。'),
     h('h3', { class: 'gap' }, 'アプリの消し方'), h('p', { class: 'sub' }, '構成をすべて片付けてからアプリを閉じ、ModPita.exe と次のフォルダーを削除してください。ワールドも消えるので、残したいものは先に写してください。'), h('p', { class: 'path' }, raw(i.data)),
     h('div', { class: 'row' }, h('button', { class: 'primary', onclick: () => d.close() }, '閉じる')));
@@ -663,5 +691,6 @@ run(async () => {
     await loadLang(l || navigator.language.slice(0, 2)); await loadDesc(); redraw();
   }
   events(); showNew();
+  try { if (sessionStorage.updated) { toast(`${sessionStorage.updated} に更新しました`); delete sessionStorage.updated } } catch {}
   if (AT.on) startAuto();
 })();

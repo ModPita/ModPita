@@ -633,3 +633,22 @@ func TestDataFolderChoice(t *testing.T) {
 		}
 	}
 }
+
+func TestSelfUpdateRefusesBadFiles(t *testing.T) {
+	sv := fake.Start(nil)
+	defer sv.Close()
+	exe := filepath.Join(t.TempDir(), "ModPita.exe")
+	os.WriteFile(exe, []byte("前の版"), 0o755)
+	never := func() error { t.Error("確かめられないものを起動した"); return nil }
+	for _, repo := range []string{"someone/updated", "someone/plainold", "", "someone/tampered", "someone/nosum"} {
+		if _, err := core.SelfUpdate(ctx, repo, exe, never, nop); err == nil {
+			t.Error("止まらなかった", repo)
+		}
+		if b, _ := os.ReadFile(exe); string(b) != "前の版" {
+			t.Fatal("前の版が変わった", repo)
+		}
+	}
+	if _, err := core.SelfUpdate(ctx, "ModPita/ModPita", filepath.Join(os.TempDir(), "Temp1_ModPita-windows.zip", "ModPita.exe"), never, nop); err == nil || !strings.Contains(err.Error(), "展開") {
+		t.Error(err)
+	}
+}

@@ -37,6 +37,8 @@ func userAgent() string {
 type Update struct {
 	Version string `json:"version"` // 新しい版がなければ空
 	URL     string `json:"url"`
+	file    string // ZIPの場所
+	sum     string // GitHubが示す照合用の値（sha256）
 }
 
 // CheckUpdate は、利用者がボタンを押したときだけ呼びます。勝手には確認しません。
@@ -47,6 +49,11 @@ func CheckUpdate(ctx context.Context, repo string) (*Update, error) {
 	var rs []struct {
 		Tag   string `json:"tag_name"`
 		Draft bool   `json:"draft"`
+		Files []struct {
+			Name   string `json:"name"`
+			Digest string `json:"digest"`
+			URL    string `json:"browser_download_url"`
+		} `json:"assets"`
 	}
 	if err := getJSON(ctx, GitHubAPI+"/repos/"+repo+"/releases?per_page=20", &rs); err != nil {
 		return nil, ghError(err)
@@ -58,6 +65,12 @@ func CheckUpdate(ctx context.Context, repo string) (*Update, error) {
 		if ok && !r.Draft && cmpV(v, false, now, false) > 0 {
 			now = v
 			u.Version, u.URL = strings.TrimPrefix(r.Tag, "v"), "https://github.com/"+repo+"/releases"
+			u.file, u.sum = "", ""
+			for _, f := range r.Files {
+				if s, ok := strings.CutPrefix(f.Digest, "sha256:"); ok && f.Name == updateZip {
+					u.file, u.sum = f.URL, s
+				}
+			}
 		}
 	}
 	return u, nil

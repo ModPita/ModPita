@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -14,18 +13,10 @@ import (
 func main() {
 	app := core.NewApp()
 	os.MkdirAll(app.Data, 0o755)
-	s := server.New(app)
-	l, err := s.Listen()
-	if err != nil {
+	if err := server.Run(app, func(url string) { open(url, filepath.Join(app.Data, "window")) }); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	s.Idle = func() {
-		core.CleanStage()
-		os.Exit(0)
-	}
-	go open(s.URL(), filepath.Join(app.Data, "window"))
-	http.Serve(l, s.Handler())
 }
 
 // open は、Windowsに標準で入っているEdgeを、アプリらしい枠だけの窓で開きます。

@@ -16,6 +16,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"os"
 	"sync"
 	"time"
 
@@ -30,6 +31,7 @@ type Server struct {
 	Token  string
 	Host   string
 	ImgSrc string
+	boot   string // 起動のたびに変わる印。更新で入れ替わったことを画面が見分ける
 	Idle   func() // 画面が閉じられてしばらくたったら呼ばれる
 
 	watch  core.Watcher
@@ -43,7 +45,7 @@ type Server struct {
 func New(app *core.App) *Server {
 	b := make([]byte, 24)
 	rand.Read(b)
-	return &Server{App: app, Token: hex.EncodeToString(b), subs: map[chan []byte]bool{}, ImgSrc: "https://cdn.modrinth.com"}
+	return &Server{App: app, boot: time.Now().Format(time.RFC3339Nano), Token: hex.EncodeToString(b), subs: map[chan []byte]bool{}, ImgSrc: "https://cdn.modrinth.com"}
 }
 
 func (s *Server) Listen() (net.Listener, error) {
@@ -265,11 +267,19 @@ func (s *Server) call(r *http.Request, name string, body []byte) (any, error) {
 		if err := app.Ready(); err != nil {
 			msg = err.Error()
 		}
-		return map[string]any{"version": core.Version, "lang": app.Lang(), "auto": app.Auto(), "notice": msg, "instances": app.List()}, nil
+		return map[string]any{"version": core.Version, "boot": s.boot, "lang": app.Lang(), "auto": app.Auto(), "notice": msg, "instances": app.List()}, nil
 	case "about":
 		return app.About(), nil
 	case "update":
 		return core.CheckUpdate(ctx, core.Repo)
+	case "selfupdate":
+		exe, err := os.Executable()
+		if err != nil {
+			return nil, err
+		}
+		return s.job(func(c context.Context, p core.Progress) (any, error) {
+			return core.SelfUpdate(c, core.Repo, exe, func() error { return s.handover(exe) }, p)
+		})
 	case "report":
 		t, err := app.Report(a.ID)
 		return map[string]string{"text": t}, err

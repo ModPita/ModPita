@@ -9,6 +9,7 @@ Needs: Windows 10 or 11, Minecraft: Java Edition and the official launcher (star
 4. Press "Install everything", then "Play".
 
 Change the language at the bottom left.
+Update: click "Update the app" at the bottom left. Setups and worlds are kept.
 Setups and worlds: %APPDATA%\ModPita
 Mods are programs. Get them only from authors you trust.
 
