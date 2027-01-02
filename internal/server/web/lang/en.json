@@ -228,7 +228,6 @@
  "ワールドやスクリーンショットは、構成ごとに別々に保存されます。": "Worlds and screenshots are kept separately for each setup.",
  "フォルダーを開く": "Open folder",
  "構成を片付ける": "Put this setup away",
- "ランチャーと一覧から外します。ワールドは消さず、退避フォルダーに残します。": "Removes it from the launcher and the list. Your worlds are kept in a separate folder.",
  "「{}」を片付けますか？": "Put \"{0}\" away?",
  "ランチャーと一覧から外れます。ワールドやMODは退避フォルダーに残ります。": "It is removed from the launcher and the list. Worlds and mods are kept in a separate folder.",
  "片付ける": "Put away",

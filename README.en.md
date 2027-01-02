@@ -47,7 +47,7 @@ Available in Japanese, English, Korean and Simplified Chinese.
 
 ## Uninstall
 
-Put every setup away in "Settings", close the app, then delete `ModPita.exe` and `%APPDATA%\ModPita`. This also deletes the worlds in that folder.
+Open each setup and click "Put this setup away" at the top right. Then close the app and delete `ModPita.exe` and `%APPDATA%\ModPita`. This also deletes the worlds in that folder.
 
 ## Contact
 

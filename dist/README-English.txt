@@ -12,8 +12,9 @@ Change the language at the bottom left.
 Setups and worlds: %APPDATA%\ModPita
 Mods are programs. Get them only from authors you trust.
 
-Uninstall: put every setup away in "Settings", close the app, then delete
-ModPita.exe and %APPDATA%\ModPita (this also deletes your worlds).
+Uninstall: open each setup and click "Put this setup away" at the top right.
+Then close the app and delete ModPita.exe and %APPDATA%\ModPita
+(this also deletes your worlds).
 Author: {author}   Contact: {contact}
 License: GPL-3.0 (LICENSE.txt), no warranty.
 

@@ -317,12 +317,18 @@ const openInst = run(async (id, t) => {
   view = { kind: 'inst', id }; cur = i;
   await refresh(); drawInst();
 });
+// putAway は構成を一覧とランチャーから外します。間違えて押しても、確かめてから進みます。
+async function putAway(i) {
+  if (!await ask('「' + i.name + '」を片付けますか？', h('p', {}, 'ランチャーと一覧から外れます。ワールドやMODは退避フォルダーに残ります。'), '片付ける', true)) return;
+  const r = await api('trash', { id: i.id });
+  showNew(); ask('片付けました', h('div', {}, h('p', {}, '退避した場所'), h('p', { class: 'path' }, raw(r.path))));
+}
 function drawInst() {
   const i = cur, body = h('div', {});
   const tabs = { mods: 'MOD', check: '調子を見る', share: '共有', set: '設定' };
   main.replaceChildren(
     h('div', { class: 'head' }, h('div', {}, h('h1', {}, raw(i.name)), h('p', { class: 'sub' }, `マイクラ ${i.mc}、${LN[i.loader]} ${i.loaderVersion}`)),
-      h('button', { class: 'go', onclick: run(async () => { await api('play', { id: i.id }); toast('公式ランチャーを開きます。「' + i.name + '」が選ばれているのを確かめて、プレイを押してください') }) }, '遊ぶ')),
+      h('div', { class: 'acts' }, h('button', { class: 'danger', onclick: run(() => putAway(i)) }, '構成を片付ける'), h('button', { class: 'go', onclick: run(async () => { await api('play', { id: i.id }); toast('公式ランチャーを開きます。「' + i.name + '」が選ばれているのを確かめて、プレイを押してください') }) }, '遊ぶ'))),
     h('div', { class: 'tabs', role: 'tablist' }, Object.entries(tabs).map(([k, v]) => h('button', { role: 'tab', 'aria-selected': String(k === tab), onclick: () => { tab = k; drawInst() } }, v))),
     body);
   ({ mods: tabMods, check: tabCheck, share: tabShare, set: tabSet })[tab](body, i);
@@ -567,11 +573,7 @@ function tabSet(body, i) {
   body.append(h('section', { class: 'block form' }, h('label', {}, h('span', {}, '名前'), name), h('label', {}, h('span', {}, 'メモリの割り当て'), mem),
     h('p', { class: 'sub' }, '4GBで始め、足りないときだけ増やしてください。パソコンのメモリの半分までが目安です。'),
     h('div', {}, h('button', { class: 'primary', onclick: run(async () => { cur = await api('settings', { id: i.id, name: name.value, memory: +mem.value }); await refresh(); drawInst(); toast('保存しました') }) }, '保存'))),
-    h('section', { class: 'block' }, h('h2', {}, 'フォルダー'), h('p', {}, 'ワールドやスクリーンショットは、構成ごとに別々に保存されます。'), h('p', { class: 'more' }, h('button', { onclick: run(() => api('folder', { id: i.id })) }, 'フォルダーを開く'))),
-    h('section', { class: 'block' }, h('h2', {}, '構成を片付ける'), h('p', {}, 'ランチャーと一覧から外します。ワールドは消さず、退避フォルダーに残します。'), h('p', { class: 'more' }, h('button', { class: 'danger', onclick: run(async () => {
-      if (!await ask('「' + i.name + '」を片付けますか？', h('p', {}, 'ランチャーと一覧から外れます。ワールドやMODは退避フォルダーに残ります。'), '片付ける', true)) return;
-      const r = await api('trash', { id: i.id }); showNew(); ask('片付けました', h('div', {}, h('p', {}, '退避した場所'), h('p', { class: 'path' }, raw(r.path))));
-    }) }, '片付ける'))));
+    h('section', { class: 'block' }, h('h2', {}, 'フォルダー'), h('p', {}, 'ワールドやスクリーンショットは、構成ごとに別々に保存されます。'), h('p', { class: 'more' }, h('button', { onclick: run(() => api('folder', { id: i.id })) }, 'フォルダーを開く'))));
 }
 
 // ---- 進み具合 ----

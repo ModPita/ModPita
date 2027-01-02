@@ -12,7 +12,8 @@ ModPita {version} (시험판)
 구성과 월드: %APPDATA%\ModPita
 모드는 프로그램입니다. 믿을 수 있는 제작자의 것만 받아 주세요.
 
-삭제: "설정"에서 모든 구성을 정리하고 앱을 닫은 뒤 ModPita.exe와
+삭제: 각 구성을 열고 오른쪽 위의 "구성 정리"를 눌러 모두 정리합니다.
+그다음 앱을 닫고 ModPita.exe와
 %APPDATA%\ModPita 폴더를 삭제합니다(월드도 삭제됩니다).
 제작자: {author}   연락처: {contact}
 라이선스: GPL-3.0(LICENSE.txt), 보증 없음
